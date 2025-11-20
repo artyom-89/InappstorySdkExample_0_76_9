@@ -26,6 +26,9 @@ import {
 } from 'react-native/Libraries/NewAppScreen';
 
 import { StoryListComponent } from './src/components/StoryListComponent';
+import BottomSheet, { type BottomSheetMethods } from '@devvie/bottom-sheet';
+import { appearanceManager, storyManager } from './src/services/StoryService';
+import { StoriesList } from '@inappstory/react-native-sdk';
 
 type SectionProps = PropsWithChildren<{
   title: string;
@@ -64,42 +67,72 @@ function App(): React.JSX.Element {
     backgroundColor: isDarkMode ? Colors.darker : Colors.lighter,
   };
 
+  const sheetRef = React.useRef<BottomSheetMethods>({
+    open: () => {},
+    close: () => {},
+  });
+  const [favoritesOpen, setFavoritesOpen] = React.useState(false);
+  React.useEffect(() => {
+    storyManager.on('onFavoriteCell', () => {
+      setFavoritesOpen(true);
+      sheetRef.current.open();
+    });
+  }, []);
+
   return (
-    <SafeAreaView style={backgroundStyle}>
-      <StatusBar
-        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
-        backgroundColor={backgroundStyle.backgroundColor}
-      />
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        style={backgroundStyle}>
-        <Header />
-        <View
-          style={{
-            backgroundColor: isDarkMode ? Colors.black : Colors.white,
-          }}>
-          <StoryListComponent
-            feedId="default"
-            backgroundColor="transparent"
-            viewModelExporter={_=>_}
-          />
-          <Section title="Step One">
-            Edit <Text style={styles.highlight}>App.tsx</Text> to change this
-            screen and then come back to see your edits.
-          </Section>
-          <Section title="See Your Changes">
-            <ReloadInstructions />
-          </Section>
-          <Section title="Debug">
-            <DebugInstructions />
-          </Section>
-          <Section title="Learn More">
-            Read the docs to discover what to do next:
-          </Section>
-          <LearnMoreLinks />
+    <>
+      <SafeAreaView style={backgroundStyle}>
+        <StatusBar
+          barStyle={isDarkMode ? 'light-content' : 'dark-content'}
+          backgroundColor={backgroundStyle.backgroundColor}
+        />
+        <ScrollView
+          contentInsetAdjustmentBehavior="automatic"
+          style={backgroundStyle}>
+          <Header />
+          <View
+            style={{
+              backgroundColor: isDarkMode ? Colors.black : Colors.white,
+            }}>
+            <StoryListComponent
+              feedId="default"
+              backgroundColor="transparent"
+              viewModelExporter={_ => _}
+            />
+            <Section title="Step One">
+              Edit <Text style={styles.highlight}>App.tsx</Text> to change this
+              screen and then come back to see your edits.
+            </Section>
+            <Section title="See Your Changes">
+              <ReloadInstructions />
+            </Section>
+            <Section title="Debug">
+              <DebugInstructions />
+            </Section>
+            <Section title="Learn More">
+              Read the docs to discover what to do next:
+            </Section>
+            <LearnMoreLinks />
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+      <BottomSheet ref={sheetRef}>
+        <View style={{paddingHorizontal: 10}}>
+          {favoritesOpen && (
+            <StoriesList
+              feed={'default'}
+              favoritesOnly={true}
+              storyManager={storyManager}
+              appearanceManager={appearanceManager}
+              onLoadEnd={() => {}}
+              onLoadStart={() => {}}
+              viewModelExporter={() => {}}
+              vertical={false}
+            />
+          )}
         </View>
-      </ScrollView>
-    </SafeAreaView>
+      </BottomSheet>
+    </>
   );
 }
 
